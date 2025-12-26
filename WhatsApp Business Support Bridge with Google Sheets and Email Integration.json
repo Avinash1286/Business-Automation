@@ -1,0 +1,775 @@
+{
+  "name": "WhatsApp Business Support Bridge with Google Sheets and Email Integration",
+  "nodes": [
+    {
+      "parameters": {
+        "updates": [
+          "messages"
+        ],
+        "options": {}
+      },
+      "id": "976c89c2-2ef0-4411-b379-ecd2fd1c8dcb",
+      "name": "Customer WhatsApp Message",
+      "type": "n8n-nodes-base.whatsAppTrigger",
+      "typeVersion": 1,
+      "position": [
+        -2224,
+        3392
+      ],
+      "webhookId": "17e8aa14-53e7-40c7-a127-dae5f1958a41",
+      "credentials": {
+        "whatsAppTriggerApi": {
+          "id": "V3kcuCs80c3yOvry",
+          "name": "WhatsApp OAuth account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "id-1",
+              "name": "businessEmail",
+              "value": "abinashyadav3.141@gmail.com",
+              "type": "string"
+            },
+            {
+              "id": "id-2",
+              "name": "sheetId",
+              "value": "1oDkXk61qWH6rIbDsw0HVi2islrZM-Y2I3pzJrYtxp5o",
+              "type": "string"
+            },
+            {
+              "id": "id-3",
+              "name": "sheetName",
+              "value": "MessageRecord",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "4c63815b-e575-479f-81a6-b6201493acbd",
+      "name": "Workflow Configuration",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -1792,
+        3296
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "id-1",
+              "name": "timestamp",
+              "value": "={{ $now.toISO() }}",
+              "type": "string"
+            },
+            {
+              "id": "id-2",
+              "name": "customerPhone",
+              "value": "={{ $('Customer WhatsApp Message').item.json.messages[0].from }}",
+              "type": "string"
+            },
+            {
+              "id": "id-3",
+              "name": "customerName",
+              "value": "={{ $('Customer WhatsApp Message').item.json.contacts[0].profile.name || 'Unknown' }}",
+              "type": "string"
+            },
+            {
+              "id": "id-4",
+              "name": "messageText",
+              "value": "={{ $('Customer WhatsApp Message').item.json.messages[0].type === 'text' ? $('Customer WhatsApp Message').item.json.messages[0].text.body : '[User sent a ' + $('Customer WhatsApp Message').item.json.messages[0].type + ' message]' }}",
+              "type": "string"
+            },
+            {
+              "id": "id-5",
+              "name": "messageId",
+              "value": "={{ $('Customer WhatsApp Message').item.json.messages[0].id }}",
+              "type": "string"
+            },
+            {
+              "id": "id-6",
+              "name": "status",
+              "value": "Pending Response",
+              "type": "string"
+            },
+            {
+              "id": "id-7",
+              "name": "businessEmail",
+              "value": "={{ $('Workflow Configuration').item.json.businessEmail }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "ce8c2d9b-702e-4192-97af-18a5dc2dd28e",
+      "name": "Format Customer Message Data",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -1552,
+        3296
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1oDkXk61qWH6rIbDsw0HVi2islrZM-Y2I3pzJrYtxp5o",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Tickets",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "customerName": "={{ $json.customerName }}",
+            "customerPhone": "={{ $json.customerPhone }}",
+            "messageText": "={{ $json.messageText }}",
+            "status": "={{ $json.status }}",
+            "messageId": "={{ $json.messageId }}",
+            "businessEmail": "={{ $json.businessEmail }}",
+            "timestamp": "={{ $json.timestamp }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "customerName",
+              "displayName": "customerName",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "customerPhone",
+              "displayName": "customerPhone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "messageText",
+              "displayName": "messageText",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "messageId",
+              "displayName": "messageId",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "businessEmail",
+              "displayName": "businessEmail",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "timestamp",
+              "displayName": "timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "4dee6238-c081-41ce-9208-7fc13f86a79e",
+      "name": "Save Customer Message to Sheet",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -1296,
+        3296
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "79scBfzSAiZGIRX4",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Format Customer Message Data').item.json.businessEmail }}",
+        "subject": "=New Customer Message from WhatsApp - {{ $('Format Customer Message Data').item.json.customerName }} ({{ $('Format Customer Message Data').item.json.customerPhone }}) [Message Id: {{ $('Format Customer Message Data').item.json.messageId }}]",
+        "message": "=<h3>New Customer Message Received</h3><p><strong>From:</strong> {{ $('Format Customer Message Data').item.json.customerName }} ({{ $('Format Customer Message Data').item.json.customerPhone }})</p><p><strong>Time:</strong> {{ $('Format Customer Message Data').item.json.timestamp }}</p><p><strong>Message:</strong></p><p>{{ $('Format Customer Message Data').item.json.messageText }}</p><p><strong>Message ID:</strong> {{ $('Format Customer Message Data').item.json.messageId }}</p><hr><p><em>Reply to this email to send a response to the customer via WhatsApp</em></p>",
+        "options": {}
+      },
+      "id": "e2373071-c466-479e-979f-ce6cf189ada6",
+      "name": "Send Email to Business",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        -1040,
+        3296
+      ],
+      "webhookId": "1702d622-fd06-41aa-8daf-0a463449aa1c",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "XBfWEL9XRokaqeli",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "simple": false,
+        "filters": {
+          "labelIds": [],
+          "q": "subject:\"New Customer Message from WhatsApp\""
+        },
+        "options": {}
+      },
+      "id": "af94889c-77d6-4a63-a5b0-31b20709252a",
+      "name": "Support Team Email Reply",
+      "type": "n8n-nodes-base.gmailTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -2224,
+        3808
+      ],
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "XBfWEL9XRokaqeli",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "id-1",
+              "name": "replyTimestamp",
+              "value": "={{ $now.toISO() }}",
+              "type": "string"
+            },
+            {
+              "id": "id-2",
+              "name": "messageId",
+              "value": "={{ $json.Subject.match(/\\[Message Id: (.*?)\\]/)?.[1] }}",
+              "type": "string"
+            },
+            {
+              "id": "id-3",
+              "name": "customerPhone",
+              "value": "={{ $json.Subject.match(/\\((\\+?\\d+)\\)/)?.[1] }}",
+              "type": "string"
+            },
+            {
+              "id": "id-4",
+              "name": "replyText",
+              "value": "={{ $('Support Team Email Reply').item.json.text.split(/On .* wrote:/)[0].trim()}}",
+              "type": "string"
+            },
+            {
+              "id": "id-5",
+              "name": "replyFrom",
+              "value": "={{ $json.From }}",
+              "type": "string"
+            },
+            {
+              "id": "id-6",
+              "name": "originalSubject",
+              "value": "={{ $json.Subject }}",
+              "type": "string"
+            },
+            {
+              "id": "id-7",
+              "name": "status",
+              "value": "Responded",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "2ebfc205-c3cf-42f4-98f0-3a4f07a73bd0",
+      "name": "Format Reply Data",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -1728,
+        3808
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "send",
+        "phoneNumberId": "968241356363824",
+        "recipientPhoneNumber": "={{ $json.customerPhone }}",
+        "textBody": "={{ $('Format Reply Data').item.json.replyText }}",
+        "additionalFields": {}
+      },
+      "id": "712b5945-5513-437e-9f78-f3ada647aa9d",
+      "name": "Send Reply to Customer",
+      "type": "n8n-nodes-base.whatsApp",
+      "typeVersion": 1.1,
+      "position": [
+        -1424,
+        3808
+      ],
+      "webhookId": "8a6041ac-4d1d-4124-9060-cde5469a382b",
+      "credentials": {
+        "whatsAppApi": {
+          "id": "PvL1Z3asevomWdS7",
+          "name": "WhatsApp account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "18a5191e-c01f-463a-82f1-de8b495a8a8a",
+              "leftValue": "={{ $json.messages.length }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -2016,
+        3392
+      ],
+      "id": "18255a3b-09e4-43bf-a674-756f1953892d",
+      "name": "If"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        -1792,
+        3552
+      ],
+      "id": "e1a4c791-201a-421e-9221-9a8734a5d70d",
+      "name": "No Operation, do nothing"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "messageId": "={{ $json.id }}"
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        -2016,
+        3808
+      ],
+      "id": "5bc7a29b-987f-4783-a899-39f3d7f4c5ac",
+      "name": "Get a message",
+      "webhookId": "795f2d77-67d9-4560-97d1-3e07ac3ed3a3",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "XBfWEL9XRokaqeli",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1oDkXk61qWH6rIbDsw0HVi2islrZM-Y2I3pzJrYtxp5o",
+          "mode": "list",
+          "cachedResultName": "Customers' WhatsApp Message Record",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1oDkXk61qWH6rIbDsw0HVi2islrZM-Y2I3pzJrYtxp5o/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 2077142436,
+          "mode": "list",
+          "cachedResultName": "ReplyLogs",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1oDkXk61qWH6rIbDsw0HVi2islrZM-Y2I3pzJrYtxp5o/edit#gid=2077142436"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "messageId": "={{ $('Format Reply Data').item.json.messageId }}",
+            "replyText": "={{ $('Format Reply Data').item.json.replyText }}",
+            "replyFrom": "={{ $('Format Reply Data').item.json.replyFrom }}",
+            "replyTimestamp": "={{ $('Format Reply Data').item.json.replyTimestamp }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "messageId",
+              "displayName": "messageId",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "replyText",
+              "displayName": "replyText",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "replyFrom",
+              "displayName": "replyFrom",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "replyTimestamp",
+              "displayName": "replyTimestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -1216,
+        3808
+      ],
+      "id": "6b927435-8abc-4108-bdca-2f84ff9d6329",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "79scBfzSAiZGIRX4",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "1oDkXk61qWH6rIbDsw0HVi2islrZM-Y2I3pzJrYtxp5o"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Tickets",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "messageId": "={{ $json.messageId }}",
+            "status": "={{ $('Format Reply Data').item.json.status }}"
+          },
+          "matchingColumns": [
+            "messageId"
+          ],
+          "schema": [
+            {
+              "id": "customerName",
+              "displayName": "customerName",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "customerPhone",
+              "displayName": "customerPhone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "messageText",
+              "displayName": "messageText",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "messageId",
+              "displayName": "messageId",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "businessEmail",
+              "displayName": "businessEmail",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "timestamp",
+              "displayName": "timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "165025d6-0a60-407f-9ddb-fa2a6fed2214",
+      "name": "Update Ticket Status",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -864,
+        3808
+      ],
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "79scBfzSAiZGIRX4",
+          "name": "Google Sheets account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Customer WhatsApp Message": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Workflow Configuration": {
+      "main": [
+        [
+          {
+            "node": "Format Customer Message Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Customer Message Data": {
+      "main": [
+        [
+          {
+            "node": "Save Customer Message to Sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Support Team Email Reply": {
+      "main": [
+        [
+          {
+            "node": "Get a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Reply Data": {
+      "main": [
+        [
+          {
+            "node": "Send Reply to Customer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Workflow Configuration",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "No Operation, do nothing",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get a message": {
+      "main": [
+        [
+          {
+            "node": "Format Reply Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Reply to Customer": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save Customer Message to Sheet": {
+      "main": [
+        [
+          {
+            "node": "Send Email to Business",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append row in sheet": {
+      "main": [
+        [
+          {
+            "node": "Update Ticket Status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": false,
+    "timeSavedMode": "fixed",
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "versionId": "94ccc921-e4bd-4a88-9409-eb256a05a174",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "312a57c3eb82e0356a35732964c6183696d915e8b560421ad8bf8e49f3fda9b1"
+  },
+  "id": "21atEndfBOMCyRV6",
+  "tags": []
+}
